@@ -1,0 +1,17 @@
+# Drives reminders, queued replies and event close. Vercel Hobby cron is daily only,
+# so the engine tick is triggered from here every 5 minutes.
+name: engine-tick
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST /api/tick
+        run: |
+          curl --fail --silent --show-error --max-time 120 -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" -d '{}' \
+            "${{ secrets.APP_URL }}/api/tick"

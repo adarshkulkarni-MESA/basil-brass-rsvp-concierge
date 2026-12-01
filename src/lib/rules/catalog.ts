@@ -1,0 +1,21 @@
+// R1–R18 in plain words (PRD 4). Each one is enforced in code and covered by tests.
+export const RULES = [
+  { id: "R1", text: "Every guest gets one initial email asking: coming or not, bringing anyone (how many), dietary needs." },
+  { id: "R2", text: "A guest with no reply gets a reminder after the reminder gap, and again after another gap; never more than 2 reminders; none at or after window close." },
+  { id: "R3", text: "A declined guest gets one thank-you for their reply and is never emailed again after it; nor is anyone who asks to be left alone (opt-out). Opt-out is reported as DECLINED | 0." },
+  { id: "R4", text: "An unclear reply (including \"maybe\") gets exactly one clarifying email. It does not count toward the 2 reminders, and nothing follows it." },
+  { id: "R5", text: "Still unclear after clarification, or no answer by close: counted as not attending and reported NO_REPLY | 0." },
+  { id: "R6", text: "A \"yes\" that mentions no companions means 0 plus-ones. A vague companion (\"might bring someone\") makes the reply unclear." },
+  { id: "R7", text: "Seats = guests plus their plus-ones. The headcount can never exceed venue capacity." },
+  { id: "R8", text: "At close: VIPs are seated first, then everyone else, each by the time their attendance became clear. A party is never split; a party that does not fit is waitlisted and the next is tried." },
+  { id: "R9", text: "Every waitlisted guest is told clearly, at close, that they are on the waitlist." },
+  { id: "R10", text: "A VIP with no reply at close (or unclear after clarification) is not counted and triggers a separate escalation email to the host at once." },
+  { id: "R11", text: "An accepted guest may change their answer until close; the latest clear reply wins. Declined and opted-out are final: later replies are logged and shown in the report notes." },
+  { id: "R12", text: "Replies arriving after close are logged and not acted on; no email is sent." },
+  { id: "R13", text: "Every clear reply gets a reply back: an attending guest a confirmation of their places and kitchen notes (again if they change their answer), a decliner a single thank-you. An opt-out gets nothing." },
+  { id: "R14", text: "Dietary counts are per person, attending parties only, plus-ones included: vegetarian, vegan, Jain, gluten-free, nut allergy, other." },
+  { id: "R15", text: "Every subject starts with the event ID in brackets, for example [EV-01] Final headcount." },
+  { id: "R16", text: "A reply from an address not on the roster is logged as unmatched, never guessed onto a guest, and counted in the report notes." },
+  { id: "R17", text: "The system emails only roster guests and the host. It never contacts the caterer or any other address." },
+  { id: "R18", text: "If the file is invalid, the host is told exactly what is wrong and no guest email is sent." },
+];
