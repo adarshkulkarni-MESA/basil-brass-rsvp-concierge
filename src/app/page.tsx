@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { HeroTable } from "@/components/HeroTable";
+import { LeakCalculator } from "@/components/LeakCalculator";
 import { Photo } from "@/components/Photo";
 import { Spotlight } from "@/components/Spotlight";
 import { PHOTOS } from "@/lib/client/images";
@@ -35,6 +36,8 @@ export default function Welcome() {
         </div>
         <HeroTable />
       </Spotlight>
+
+      <LeakCalculator />
 
       <section className="promise" aria-label="What we promise">
         <p className="eyebrow">Four things we will never do</p>

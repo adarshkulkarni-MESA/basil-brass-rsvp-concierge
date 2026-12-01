@@ -16,6 +16,24 @@ Built by Adarsh Kulkarni (MESA) for the Term 2 mid-term build. Stack: Next.js, N
 
 The demo never sends real email. Letters go to an in-app outbox.
 
+## Host features beyond the core engine
+
+- **Live seating table**: every seat is a person (VIP, guest, plus-one, open). It follows the allocator's own rules, so the picture matches the final sheet.
+- **Likely final headcount**: a planning range while replies are still arriving. Clearly labelled as an estimate; the real count is only what guests said.
+- **Invitation preview**: before anything is sent, the host sees the exact letter and subject every guest will receive.
+- **Personal note for a silent VIP**: the system never writes to a VIP twice, so the host gets a ready-to-send note to contact them directly.
+- **Download CSV** of the sealed function sheet for the caterer, alongside Copy and Print.
+- **Cost of a guess**: a calculator on the welcome page using the brief's own figures (15 events a month, one in three wrong, about Rs 50,000 each time).
+
+## Sending with Resend
+
+1. In Resend, create an API key and a sending domain, and add the DNS records it shows.
+2. In Vercel set `RESEND_API_KEY`, `EMAIL_FROM` (an address on the verified domain, e.g. `Basil & Brass <rsvp@yourdomain>`) and `EMAIL_REPLY_TO` (the inbound address replies should reach).
+3. In Resend add an inbound webhook to `https://<your-app>/api/inbound` and copy its signing secret into `RESEND_WEBHOOK_SECRET`.
+4. Open `/api/health?deep=1`: `email.sender` should read `resend` and `configured: true`.
+
+Resend's shared `onboarding@resend.dev` sender can only reach the email address on your own Resend account, so a verified domain is needed before real guests receive anything.
+
 ## Screens
 
 | Screen | What it does |

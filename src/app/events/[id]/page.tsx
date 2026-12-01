@@ -8,9 +8,10 @@ import { GuestList } from "@/components/GuestList";
 import { Replies } from "@/components/Replies";
 import { SeatingTable, tableModel } from "@/components/SeatingTable";
 import { Timeline } from "@/components/Timeline";
-import { CountUp, Loading, Sheet } from "@/components/ui";
+import { CopyButton, CountUp, Loading, Sheet } from "@/components/ui";
 import { api, type EventView } from "@/lib/client/api";
 import { attentionItems, briefing, fmtCountdown, fmtTime, KITCHEN_LABELS } from "@/lib/client/describe";
+import { forecast, vipNote } from "@/lib/client/planning";
 import type { DietaryCategory } from "@/lib/types";
 
 export default function EveningAtAGlance() {
@@ -44,6 +45,7 @@ export default function EveningAtAGlance() {
   const covers = closed ? v.guests.reduce((n, g) => n + (g.final_status === "ATTENDING" ? g.final_count ?? 0 : 0), 0) : v.counts.seats_requested;
   const pct = Math.min(100, Math.round((covers / Math.max(1, e.venue_capacity)) * 100));
   const attention = attentionItems(v);
+  const fc = forecast(v);
   const table = tableModel(v.guests, e.venue_capacity, closed);
   const kitchen = (Object.keys(KITCHEN_LABELS) as DietaryCategory[]).filter((k) => v.dietary.counts[k] > 0);
 
@@ -77,7 +79,14 @@ export default function EveningAtAGlance() {
             {briefing(v).map((line, i) => (
               <p key={i} className={i === 0 ? "briefing" : "muted"} style={i ? { margin: "10px 0 0" } : undefined}>{line}</p>
             ))}
-            <div className="stat-row">
+              {fc && (
+                <p className="forecast" role="note">
+                  <span className="eyebrow" style={{ margin: 0 }}>Likely final headcount</span>
+                  <b>{fc.low === fc.high ? fc.low : `${fc.low} to ${fc.high}`}</b>
+                  <span className="small muted">{fc.mayFill ? "Likely to fill the room, so expect a reserve list. " : ""}An estimate, not the count. {fc.basis}</span>
+                </p>
+              )}
+              <div className="stat-row">
               <div className="stat"><b><CountUp value={v.counts.replied} /></b><span>of {v.counts.guests} replied</span></div>
               <div className="stat"><b><CountUp value={v.counts.accepted} /></b><span>joining</span></div>
               <div className="stat"><b>{pct}%</b><span>of capacity</span></div>
@@ -97,7 +106,10 @@ export default function EveningAtAGlance() {
                 {attention.map((a) => (
                   <li key={a.key}>
                     <div><span className="vip">●</span> {a.title}</div>
-                    {a.detail && <div className="muted small">{a.detail}</div>}
+                  {a.detail && <div className="muted small">{a.detail}</div>}
+                  {a.guestId && a.key.startsWith("vip:") && (
+                    <CopyButton className="btn btn-secondary btn-sm" label="Copy a personal note to send" getText={() => vipNote(v.guests.find((g) => g.guest_id === a.guestId)?.name ?? "", e.name)} />
+                  )}
                   </li>
                 ))}
               </ul>

@@ -81,3 +81,31 @@ describe("event photography (PRD 10.3)", () => {
     for (const p of Object.values(PHOTOS)) expect(existsSync(`public${p.src}`), p.src).toBe(true);
   });
 });
+
+import { forecast, sheetCsv, vipNote } from "@/lib/client/planning";
+
+describe("host planning helpers", () => {
+  const view = (counts: Partial<EventView["counts"]>, guests: ViewGuest[] = [], status = "running") =>
+    ({ event: { status }, counts: { guests: 20, replied: 10, accepted: 6, seats_requested: 10, capacity: 30, ...counts }, guests }) as unknown as EventView;
+
+  it("forecasts a range from the replies so far, capped at capacity", () => {
+    const f = forecast(view({}))!;
+    expect(f.low).toBe(10);
+    expect(f.high).toBe(20); // 10 awaiting x 60% x 1.67 per party = 10 more seats
+    expect(f.mayFill).toBe(false);
+    expect(forecast(view({ capacity: 12 }))!.mayFill).toBe(true);
+    expect(forecast(view({ capacity: 12 }))!.high).toBe(12);
+  });
+  it("stays quiet when it is too early or the event is not running", () => {
+    expect(forecast(view({ replied: 2 }))).toBeNull();
+    expect(forecast(view({ accepted: 0 }))).toBeNull();
+    expect(forecast(view({}, [], "closed"))).toBeNull();
+  });
+  it("writes a caterer CSV with kitchen notes and quotes safely", () => {
+    const csv = sheetCsv(view({}, [g({ name: 'Ravi "R" Shah', final_status: "ATTENDING", final_count: 2, dietary: [{ who: "guest", category: "vegan", detail: "" }] })], "closed"));
+    expect(csv.split("\r\n")[1]).toBe('"G001","Ravi ""R"" Shah","No","ATTENDING","2","Vegan"');
+  });
+  it("drafts a personal note with the first name", () => {
+    expect(vipNote("Vikram Rao", "Annual Dinner")).toContain("Hi Vikram,");
+  });
+});

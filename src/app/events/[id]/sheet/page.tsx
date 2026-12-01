@@ -7,7 +7,17 @@ import { CopyButton, Loading } from "@/components/ui";
 import { PHOTOS } from "@/lib/client/images";
 import { api, type EventView } from "@/lib/client/api";
 import { fmtTime, KITCHEN_LABELS, totalCovers } from "@/lib/client/describe";
+import { sheetCsv } from "@/lib/client/planning";
 import type { DietaryCategory } from "@/lib/types";
+
+function downloadCsv(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 /** The sealed function sheet (PRD 6.4, screen 5). Copy for caterer copies the exact report. */
 export default function FunctionSheet() {
@@ -95,6 +105,7 @@ export default function FunctionSheet() {
 
         <div className="row wrap no-print" style={{ justifyContent: "center", marginTop: 22 }}>
           <CopyButton label="Copy for caterer" getText={() => api.text(`/api/events/${id}/report`)} />
+          <button type="button" className="btn btn-secondary" onClick={() => downloadCsv(`${e.code}-final-headcount.csv`, sheetCsv(v))}>Download CSV</button>
           <button type="button" className="btn btn-secondary" onClick={() => window.print()}>Print</button>
         </div>
         <p className="faint small no-print" style={{ marginTop: 10 }}>We never contact the caterer. You forward the sheet when you're happy with it.</p>

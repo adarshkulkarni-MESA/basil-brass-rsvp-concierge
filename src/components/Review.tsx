@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError, type UploadResult } from "@/lib/client/api";
+import { render } from "@/lib/email/templates";
 import { Sheet } from "./ui";
 
 /** Step 2 and 3 of a new event: every check at once, then the roster and timeline (PRD 6.5, 10.2). */
@@ -95,6 +96,8 @@ export function Review({ result, demo = false, onStartOver }: { result: UploadRe
             </ul>
           </div>
 
+          {ev && result.roster_preview[0] && <InvitePreview ev={ev} first={result.roster_preview[0]} />}
+
           <div className="card">
             {needsAck && (
               <label className="check" style={{ marginBottom: 14 }}>
@@ -131,5 +134,16 @@ export function Review({ result, demo = false, onStartOver }: { result: UploadRe
         </>
       )}
     </div>
+  );
+}
+
+function InvitePreview({ ev, first }: { ev: NonNullable<UploadResult["event"]>; first: UploadResult["roster_preview"][number] }) {
+  const mail = render("invite", { event: { code: ev.code, name: ev.name, close_at: null, venue_capacity: ev.venue_capacity }, guest: { guest_id: first.guest_id, name: first.name } });
+  return (
+    <details className="card" open>
+      <summary style={{ cursor: "pointer", fontWeight: 600 }}>The invitation every guest will receive</summary>
+      <p className="faint small" style={{ margin: "10px 0 8px" }}>Shown for {first.name}: subject first, then the letter.</p>
+      <div className="letter"><strong>{mail.subject}</strong>{"\n\n"}{mail.text}</div>
+    </details>
   );
 }
