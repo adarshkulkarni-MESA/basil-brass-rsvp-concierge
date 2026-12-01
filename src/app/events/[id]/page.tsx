@@ -6,6 +6,7 @@ import { DemoDock } from "@/components/DemoDock";
 import { EventBanner } from "@/components/EventBanner";
 import { GuestList } from "@/components/GuestList";
 import { Replies } from "@/components/Replies";
+import { SeatingTable, tableModel } from "@/components/SeatingTable";
 import { Timeline } from "@/components/Timeline";
 import { CountUp, Loading, Sheet } from "@/components/ui";
 import { api, type EventView } from "@/lib/client/api";
@@ -43,6 +44,7 @@ export default function EveningAtAGlance() {
   const covers = closed ? v.guests.reduce((n, g) => n + (g.final_status === "ATTENDING" ? g.final_count ?? 0 : 0), 0) : v.counts.seats_requested;
   const pct = Math.min(100, Math.round((covers / Math.max(1, e.venue_capacity)) * 100));
   const attention = attentionItems(v);
+  const table = tableModel(v.guests, e.venue_capacity, closed);
   const kitchen = (Object.keys(KITCHEN_LABELS) as DietaryCategory[]).filter((k) => v.dietary.counts[k] > 0);
 
   return (
@@ -68,27 +70,26 @@ export default function EveningAtAGlance() {
       {v.parser.banner && <div className="banner banner-info">{v.parser.banner}</div>}
       {e.mode === "demo" && <DemoDock view={v} onChanged={load} onReset={() => router.push("/demo")} />}
 
+      <div className="card fade-in" style={{ marginBottom: 18 }}>
+        <div className="folio">
+          <SeatingTable model={table} centre={{ value: covers, label: closed ? "covers confirmed" : `of ${e.venue_capacity} covers` }} />
+          <div>
+            {briefing(v).map((line, i) => (
+              <p key={i} className={i === 0 ? "briefing" : "muted"} style={i ? { margin: "10px 0 0" } : undefined}>{line}</p>
+            ))}
+            <div className="stat-row">
+              <div className="stat"><b><CountUp value={v.counts.replied} /></b><span>of {v.counts.guests} replied</span></div>
+              <div className="stat"><b><CountUp value={v.counts.accepted} /></b><span>joining</span></div>
+              <div className="stat"><b>{pct}%</b><span>of capacity</span></div>
+            </div>
+          </div>
+        </div>
+        <hr className="divider" />
+        <Timeline t0={v.timeline.t0} reminders={v.timeline.reminders} closeAt={v.timeline.close_at} now={v.now} />
+      </div>
+
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <div className="stack">
-          <div className="card fade-in">
-            {briefing(v).map((line, i) => (
-              <p key={i} className={i === 0 ? "briefing" : "muted"} style={i ? { margin: "8px 0 0" } : undefined}>{line}</p>
-            ))}
-          </div>
-
-          <div className="card fade-in">
-            <div className="row" style={{ gap: 18 }}>
-              <span className="num" style={{ fontSize: 64, color: "var(--basil)" }}><CountUp value={covers} /></span>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 600 }}>{closed ? "covers confirmed" : "covers held"}</div>
-                <div className="muted small">of {e.venue_capacity} · {v.counts.replied} of {v.counts.guests} replied</div>
-                <div className="bar" style={{ marginTop: 10 }} aria-label={`${pct}% of capacity`}><span style={{ width: `${pct}%` }} /></div>
-              </div>
-            </div>
-            <hr className="divider" />
-            <Timeline t0={v.timeline.t0} reminders={v.timeline.reminders} closeAt={v.timeline.close_at} now={v.now} />
-          </div>
-
           {attention.length > 0 && (
             <div className="card attention fade-in">
               <p className="small" style={{ fontWeight: 650, color: "var(--champagne-ink)", margin: "0 0 6px" }}>Requires your attention</p>
