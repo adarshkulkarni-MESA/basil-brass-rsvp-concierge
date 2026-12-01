@@ -109,3 +109,26 @@ describe("host planning helpers", () => {
     expect(vipNote("Vikram Rao", "Annual Dinner")).toContain("Hi Vikram,");
   });
 });
+
+import { dietaryByGuest, nextMoment, portfolio, reserveNote } from "@/lib/client/planning";
+
+describe("more host helpers", () => {
+  it("finds the next scheduled moment", () => {
+    const v = { event: { status: "running" }, now: "2026-12-01T10:00:00Z", timeline: { reminders: ["2026-12-01T09:30:00Z", "2026-12-01T10:15:00Z"], close_at: "2026-12-01T11:00:00Z" } } as unknown as EventView;
+    expect(nextMoment(v)).toEqual({ label: "Reminder 2", seconds: 900 });
+    expect(nextMoment({ ...v, event: { status: "closed" } } as unknown as EventView)).toBeNull();
+  });
+  it("lists kitchen notes per person for joining guests only", () => {
+    const v = { event: { status: "running" }, guests: [
+      g({ name: "Neha", state: "ACCEPTED", dietary: [{ who: "plus_one", category: "vegan", detail: "" }] }),
+      g({ guest_id: "G002", name: "Arjun", state: "DECLINED", dietary: [{ who: "guest", category: "jain", detail: "" }] }),
+    ] } as unknown as EventView;
+    expect(dietaryByGuest(v)).toEqual([{ name: "Neha", notes: "Vegan, for their guest" }]);
+  });
+  it("summarises the portfolio and writes a reserve note", () => {
+    const e = (p: object) => ({ id: "x", code: "EV", name: "n", status: "running", close_at: null, capacity: 10, guests: 5, replied: 2, seats: 4, escalations: 0, flagged: 0, ...p }) as never;
+    const s = portfolio([e({ close_at: "2026-12-01T12:00:00Z" }), e({ escalations: 1, close_at: "2026-12-01T11:00:00Z" }), e({ status: "closed" })]);
+    expect(s).toMatchObject({ open: 2, covers: 8, capacity: 20, attention: 1, sealed: 1, nextClose: "2026-12-01T11:00:00.000Z" });
+    expect(reserveNote("Meera Shah", "Gala")).toContain("Hi Meera,");
+  });
+});

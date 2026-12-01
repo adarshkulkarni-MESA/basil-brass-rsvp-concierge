@@ -4,6 +4,7 @@ import { HeroTable } from "@/components/HeroTable";
 import { LeakCalculator } from "@/components/LeakCalculator";
 import { Photo } from "@/components/Photo";
 import { Spotlight } from "@/components/Spotlight";
+import { UploadFlow } from "@/components/UploadFlow";
 import { PHOTOS } from "@/lib/client/images";
 
 const STEPS = [
@@ -30,12 +31,16 @@ export default function Welcome() {
           </h1>
           <p className="lead">Hand us your guest list. We read every reply, in English, Hindi or Hinglish, and within two hours you hold a final count your kitchen can trust.</p>
           <div className="row wrap">
-            <Link href="/events/new" className="btn btn-primary">Plan an event <span className="arrow" aria-hidden="true">→</span></Link>
+            <a href="#start" className="btn btn-primary">Upload your guest list <span className="arrow" aria-hidden="true">↓</span></a>
             <Link href="/demo" className="btn btn-secondary">Try the demo</Link>
           </div>
         </div>
         <HeroTable />
       </Spotlight>
+
+      <section id="start" className="start" aria-label="Start an event">
+        <UploadFlow id="upload" compact />
+      </section>
 
       <LeakCalculator />
 

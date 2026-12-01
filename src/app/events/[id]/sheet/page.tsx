@@ -7,7 +7,7 @@ import { CopyButton, Loading } from "@/components/ui";
 import { PHOTOS } from "@/lib/client/images";
 import { api, type EventView } from "@/lib/client/api";
 import { fmtTime, KITCHEN_LABELS, totalCovers } from "@/lib/client/describe";
-import { sheetCsv } from "@/lib/client/planning";
+import { dietaryByGuest, reserveNote, sheetCsv } from "@/lib/client/planning";
 import type { DietaryCategory } from "@/lib/types";
 
 function downloadCsv(name: string, text: string) {
@@ -49,6 +49,7 @@ export default function FunctionSheet() {
   const covers = totalCovers(v);
   const kitchen = (Object.keys(KITCHEN_LABELS) as DietaryCategory[]).filter((k) => v.dietary.counts[k] > 0);
   const reserve = v.guests.filter((g) => g.final_status === "WAITLISTED");
+  const plates = dietaryByGuest(v);
   const vipsNoReply = v.guests.filter((g) => g.is_vip && g.final_status === "NO_REPLY");
   const flagged = v.guests.filter((g) => g.flagged);
 
@@ -97,6 +98,32 @@ export default function FunctionSheet() {
             </dl>
           )}
         </div>
+
+        {plates.length > 0 && (
+          <div className="card flat" style={{ marginTop: 14, textAlign: "left" }}>
+            <h2 className="h3">Who needs what</h2>
+            <ul className="list">
+              {plates.map((p) => (
+                <li key={p.name} className="row between" style={{ alignItems: "flex-start" }}><span className="person">{p.name}</span><span className="muted small" style={{ textAlign: "right" }}>{p.notes}</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {reserve.length > 0 && (
+          <div className="card flat no-print" style={{ marginTop: 14, textAlign: "left" }}>
+            <h2 className="h3">Reserve list, in the order they replied</h2>
+            <p className="muted small" style={{ marginTop: 0 }}>Each has been told clearly they are on the waitlist. If a place opens, you decide who to offer it to.</p>
+            <ul className="list">
+              {reserve.map((g, i) => (
+                <li key={g.guest_id} className="row between wrap">
+                  <span><span className="faint small">{i + 1}.</span> <span className="person">{g.name}</span></span>
+                  <CopyButton className="btn btn-secondary btn-sm" label="Copy an offer note" getText={() => reserveNote(g.name, e.name)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <p className="muted small" style={{ textAlign: "left", margin: "14px 0 0" }}>
           {reserve.length ? `Reserve list: ${reserve.map((g) => g.name).join(", ")}, each informed by letter.` : "No reserve list was needed."}

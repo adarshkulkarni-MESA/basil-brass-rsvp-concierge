@@ -5,6 +5,8 @@ import { EventBanner } from "@/components/EventBanner";
 import { Loading, Pill } from "@/components/ui";
 import { api, type EventSummary } from "@/lib/client/api";
 import { fmtTime, type Tone } from "@/lib/client/describe";
+import { portfolio } from "@/lib/client/planning";
+import { UploadFlow } from "@/components/UploadFlow";
 
 const STATUS: Record<EventSummary["status"], { label: string; tone: Tone }> = {
   draft: { label: "Not started", tone: "neutral" },
@@ -34,7 +36,20 @@ export default function Events() {
         <Link href="/events/new" className="btn btn-primary">Plan an event</Link>
       </div>
       {err && <div className="banner banner-err">{err}</div>}
+      {events && events.length > 0 && (() => {
+        const p = portfolio(events);
+        return (
+          <div className="portfolio fade-in" aria-label="All events at a glance">
+            <div className="stat"><b>{p.open}</b><span>events open</span></div>
+            <div className="stat"><b>{p.covers}<small> / {p.capacity}</small></b><span>covers held</span></div>
+            <div className="stat"><b>{p.attention}</b><span>need your attention</span></div>
+            <div className="stat"><b>{p.sealed}</b><span>sealed sheets</span></div>
+            {p.nextClose && <div className="stat"><b>{fmtTime(p.nextClose)}</b><span>next close</span></div>}
+          </div>
+        );
+      })()}
       {!events && !err && <Loading />}
+      <div style={{ margin: "0 0 28px" }}><UploadFlow id="upload-events" compact /></div>
       {events && events.length === 0 && (
         <div className="card fade-in" style={{ textAlign: "center", padding: 40 }}>
           <h2 className="h2">Plan your first event</h2>

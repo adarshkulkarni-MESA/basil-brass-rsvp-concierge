@@ -11,7 +11,7 @@ import { Timeline } from "@/components/Timeline";
 import { CopyButton, CountUp, Loading, Sheet } from "@/components/ui";
 import { api, type EventView } from "@/lib/client/api";
 import { attentionItems, briefing, fmtCountdown, fmtTime, KITCHEN_LABELS } from "@/lib/client/describe";
-import { forecast, vipNote } from "@/lib/client/planning";
+import { forecast, nextMoment, vipNote } from "@/lib/client/planning";
 import type { DietaryCategory } from "@/lib/types";
 
 export default function EveningAtAGlance() {
@@ -46,6 +46,7 @@ export default function EveningAtAGlance() {
   const pct = Math.min(100, Math.round((covers / Math.max(1, e.venue_capacity)) * 100));
   const attention = attentionItems(v);
   const fc = forecast(v);
+  const next = nextMoment(v);
   const table = tableModel(v.guests, e.venue_capacity, closed);
   const kitchen = (Object.keys(KITCHEN_LABELS) as DietaryCategory[]).filter((k) => v.dietary.counts[k] > 0);
 
@@ -86,7 +87,10 @@ export default function EveningAtAGlance() {
                   <span className="small muted">{fc.mayFill ? "Likely to fill the room, so expect a reserve list. " : ""}An estimate, not the count. {fc.basis}</span>
                 </p>
               )}
-              <div className="stat-row">
+              {next && (
+              <p className="next-moment"><span className="live-dot" />Next: {next.label} in {fmtCountdown(next.seconds).replace(" left", "")}</p>
+            )}
+            <div className="stat-row">
               <div className="stat"><b><CountUp value={v.counts.replied} /></b><span>of {v.counts.guests} replied</span></div>
               <div className="stat"><b><CountUp value={v.counts.accepted} /></b><span>joining</span></div>
               <div className="stat"><b>{pct}%</b><span>of capacity</span></div>

@@ -25,8 +25,11 @@ export function Nav() {
               {l.label}
             </Link>
           ))}
-          <Link href="/demo" className="cta" aria-current={path.startsWith("/demo") ? "page" : undefined}>
-            Try the demo
+          <Link href="/demo" className="hide-sm" aria-current={path.startsWith("/demo") ? "page" : undefined}>
+            Demo
+          </Link>
+          <Link href="/events/new" className="cta" aria-current={path.startsWith("/events/new") ? "page" : undefined}>
+            Upload guest list
           </Link>
         </nav>
       </div>
