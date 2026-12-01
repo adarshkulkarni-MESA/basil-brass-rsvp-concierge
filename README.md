@@ -1,8 +1,10 @@
 # Basil & Brass RSVP Concierge
 
+Built by Adarsh Kulkarni (MESA) for the Term 2 mid-term build. Stack: Next.js, Neon Postgres, Gemini, Vercel.
+
 **Every seat, accounted for.** Upload one guest list, and the concierge writes to every guest, reads their replies (in English, Hindi or Hinglish), sends gentle reminders, and within two hours hands the host a sealed **function sheet**: confirmed covers, kitchen notes, and anything that needs the host's judgement. Nobody chases guests.
 
-**Live app:** https://basil-brass-rsvp-concierge-pkfj.vercel.app
+**Live app:** https://basil-brass-rsvp-concierge-five.vercel.app
 
 ## Try it in three minutes
 
@@ -35,7 +37,8 @@ Design: pearl white, Apple-like premium (graphite type, one deep basil accent, c
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 70 tests: rules, validation, parser, end-to-end engine
+npm test           # rules, validation, parser, end-to-end engine
+TEST_DATABASE_URL=<neon url> npm run db:test   # Neon store against a real database
 ```
 
 With no `.env.local`, the app runs on an **in-memory store** with the **rule-based parser** — enough to run the whole demo. Copy `.env.example` to `.env.local` to connect real services. `.env.local` is git-ignored; never commit keys.
@@ -57,9 +60,9 @@ A rule-driven state machine with exactly one AI step (reading a guest's reply). 
 | Inbound: match → parse → decide | `src/lib/engine/inbound.ts` |
 | Close: allocate, waitlist, escalations, report | `src/lib/engine/close.ts` |
 | Per-minute tick | `src/lib/engine/tick.ts` |
-| Store: Supabase (live) / memory (dev, demo, tests) | `src/lib/store/` |
+| Store: Neon Postgres (live) / memory (dev, demo, tests) | `src/lib/store/` |
 | Screens and components | `src/app/`, `src/components/`, `src/lib/client/` |
-| Database schema, RLS, pg_cron | `supabase/migrations/0001_init.sql` |
+| Database schema (Neon) and migration runner | `db/migrations/0001_init.sql`, `scripts/migrate.mjs` |
 
 Every clear guest reply gets a reply back (a confirmation for a yes, one thank-you for a no). Safety properties enforced in code and tested: nothing after that thank-you to a declined guest and nothing at all to an opted-out one; max 2 reminders and 1 clarification; headcount never above capacity; only roster guests and the host are ever emailed (never the caterer); demo events can never reach Resend; every subject starts `[EV-xx]`; close runs exactly once.
 
@@ -78,7 +81,7 @@ Access: no sign-in on any route (the app is deliberately open). Every request ac
 | `/api/events/:id/turnout` | POST `{actual_attendance}` | Records actual attendance after the event. |
 | `/api/parses/:id/correct` | POST `{fields, note}` | "Correct this" on a parsed reply; stored and applied by the same rules. |
 | `/api/inbound` | POST | Resend webhook. Verifies the Svix signature, dedupes, returns 200 fast, processes after the response. |
-| `/api/tick` | POST | pg_cron every minute. Needs `Authorization: Bearer $CRON_SECRET`. Reminders, queued replies, close, housekeeping. |
+| `/api/tick` | POST | GitHub Actions every 5 minutes (`.github/workflows/tick.yml`). Needs `Authorization: Bearer $CRON_SECRET`. Reminders, queued replies, close, housekeeping. |
 | `/api/health` | GET `?deep=1` | Service status for database, email, model, gateway, tracing (checkpoint C2). Never returns keys. |
 | `/api/metrics` | GET | Owner: spend, budget, accuracy vs turnout, override rate, kill-criterion counters, stalled ticks. |
 | `/api/admin/pause` | GET / POST `{paused, reason}` | Owner: global pause of all sending. |
@@ -93,9 +96,9 @@ The template for hosts is served at `/BasilBrass_Input_Template.xlsx`.
 
 ## Deploy on Vercel (shareable link)
 
-1. **Supabase** (one project for test, one for live): run `supabase/migrations/0001_init.sql` in the SQL editor. Enable `pg_cron` and `pg_net`. Turn on email (magic link) auth.
-2. **Vercel**: import the GitHub repo, add every variable from `.env.example` in Project → Settings → Environment Variables. The in-memory store does **not** work on Vercel (many short-lived instances), so Supabase is required there, even for the demo.
-3. **Scheduler**: Vercel Hobby cron runs only daily, so the per-minute tick comes from Supabase. Uncomment and run the `cron.schedule(...)` block at the bottom of the migration with your Vercel URL and `CRON_SECRET`.
+1. **Neon**: create a project, copy the pooled connection string into `DATABASE_URL`, then run `npm run db:migrate`.
+2. **Vercel**: import the GitHub repo and add every variable from `.env.example` under Project → Settings → Environment Variables. The in-memory store does **not** work on Vercel (many short-lived instances), so `DATABASE_URL` is required there, even for the demo.
+3. **Scheduler**: Vercel Hobby cron runs only daily, so the engine tick comes from GitHub Actions. Add repo secrets `APP_URL` (your Vercel URL) and `CRON_SECRET` (same value as the Vercel variable). It calls `/api/tick` every 5 minutes.
 4. **Sending**: set `SMTP_USER` (a Gmail address) and `SMTP_PASS` (a Gmail app password) to send invitations to any guest address from Gmail; replies still come back through Resend inbound via `EMAIL_REPLY_TO`. Without SMTP, Resend sends instead (it needs a verified domain to reach anyone but the account owner).
 5. **Resend**: verify the sending domain (only if not using Gmail), set the inbound webhook to `https://<your-app>/api/inbound`, copy the signing secret to `RESEND_WEBHOOK_SECRET`. A paid plan is needed for live events (free tier caps at 100/day, inbound counted).
 6. **Cloudflare AI Gateway** (replaces Portkey, which would not load): create a gateway, put the account and gateway IDs in `CF_AIG_ACCOUNT_ID` / `CF_AIG_GATEWAY_ID`, and a run-only gateway token in `CF_AIG_TOKEN` (gateways are authenticated by default). Provider keys stay in this app; the gateway adds logging, caching and retries. The daily budget cap is enforced in code (`DAILY_LLM_BUDGET_INR`).
