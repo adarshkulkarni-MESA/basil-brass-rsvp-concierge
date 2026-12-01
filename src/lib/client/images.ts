@@ -10,20 +10,20 @@ export interface Photo {
 const P = (file: string, alt: string, credit: string): Photo => ({ src: `/images/${file}.webp`, alt, credit });
 
 export const PHOTOS = {
-  heroMorning: P("hero-morning", "A long table dressed with pink and white flowers in soft daylight", "Thomas William"),
-  heroEvening: P("hero-evening", "A long candlelit dinner table with flowers at dusk", "M F"),
-  heroNight: P("hero-night", "A dark, intimate room with a large floral arrangement", "Soham Banerjee"),
-  dinner: P("dinner", "A dinner table set with candles, glassware and white plates", "Nadia Valko"),
-  gala: P("gala", "A ballroom with long tables under chandeliers", "Lucas T Photography"),
-  candelabra: P("candelabra", "A brass candelabra holding many white candles", "Jonathan Borba"),
-  candleTable: P("candle-table", "A place setting with a lit candle and flowers", "Tómas Rekstad"),
-  garden: P("garden", "An outdoor table set under a pergola in a garden", "Steffen Lemmerzahl"),
-  gardenEvening: P("garden-evening", "An outdoor table with flowers and candles on a lawn", "milla Huyskens"),
-  resort: P("resort", "A calm white covered patio over an infinity pool", "Rosemary Media"),
-  venueHall: P("venue-hall", "An elegant banquet hall set with round tables", "Matt Benson"),
-  heritage: P("heritage", "A sandstone heritage courtyard with arched windows", "Rishi Chhapia"),
-  botanical: P("botanical", "Flowers in a vase on a polished wooden table in a sunlit room", "Lucy Green"),
-  plated: P("plated", "A finely plated dish on a ceramic plate", "Delightin Dee"),
+  heroMorning: P("hero-morning", "A long garden dinner table in soft morning light, dressed with white roses and basil", "AI-generated for Basil & Brass"),
+  heroEvening: P("hero-evening", "A candlelit banquet table in a sandstone heritage courtyard at dusk", "AI-generated for Basil & Brass"),
+  heroNight: P("hero-night", "An intimate night dinner under string lights, with candles and deep green velvet", "AI-generated for Basil & Brass"),
+  dinner: P("dinner", "A dinner table set with ivory candles, crystal glasses and folded menus", "AI-generated for Basil & Brass"),
+  gala: P("gala", "A grand ballroom set with round tables under crystal chandeliers", "AI-generated for Basil & Brass"),
+  candelabra: P("candelabra", "A brass candelabra with ivory candles against deep green drapery and fresh basil", "AI-generated for Basil & Brass"),
+  candleTable: P("candle-table", "A place setting with a lit candle, brass cutlery, basil and marigold", "AI-generated for Basil & Brass"),
+  garden: P("garden", "A lunch table under a wooden pergola in a lush garden", "AI-generated for Basil & Brass"),
+  gardenEvening: P("garden-evening", "A long garden table at twilight under festoon lights", "AI-generated for Basil & Brass"),
+  resort: P("resort", "A white covered patio beside an infinity pool with green hills beyond", "AI-generated for Basil & Brass"),
+  venueHall: P("venue-hall", "A banquet hall set with round tables for a launch, with a stage and warm light", "AI-generated for Basil & Brass"),
+  heritage: P("heritage", "A heritage courtyard with carved arches and a long dining table at dusk", "AI-generated for Basil & Brass"),
+  botanical: P("botanical", "White and peach flowers with basil in a brass vase in a sunlit room", "AI-generated for Basil & Brass"),
+  plated: P("plated", "A finely plated tasting-menu dish on a handmade ceramic plate", "AI-generated for Basil & Brass"),
 } as const;
 
 export type PhotoKey = keyof typeof PHOTOS;

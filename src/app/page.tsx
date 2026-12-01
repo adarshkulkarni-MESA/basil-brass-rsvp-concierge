@@ -60,8 +60,10 @@ export default function Welcome() {
       <section className="arches" aria-label="How it works">
         {STEPS.map((s, i) => (
           <article key={s.title} className="arch fade-in" style={{ animationDelay: `${0.1 * i}s` }}>
-            <div className="arch-photo"><Photo photo={s.photo} /></div>
-            <span className="arch-no" aria-hidden="true">{i + 1}</span>
+            <div className="arch-frame">
+              <div className="arch-photo"><Photo photo={s.photo} /></div>
+              <span className="arch-no" aria-hidden="true">{i + 1}</span>
+            </div>
             <h3>{s.title}</h3>
             <p>{s.body}</p>
           </article>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
+  { href: "/", label: "Home" },
   { href: "/events", label: "Events" },
   { href: "/health", label: "Health", hideSm: true },
   { href: "/rules", label: "Rules", hideSm: true },
@@ -21,7 +22,7 @@ export function Nav() {
         </Link>
         <nav className="nav-links" aria-label="Main">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className={l.hideSm ? "hide-sm" : undefined} aria-current={path.startsWith(l.href) ? "page" : undefined}>
+            <Link key={l.href} href={l.href} className={l.hideSm ? "hide-sm" : undefined} aria-current={(l.href === "/" ? path === "/" : path.startsWith(l.href)) ? "page" : undefined}>
               {l.label}
             </Link>
           ))}

@@ -64,7 +64,7 @@ export function HeroCarousel({ children }: { children: React.ReactNode }) {
       <div className="hero-dots" aria-hidden="true">
         {shown.map((p, n) => <span key={p.src} className={n === i ? "on" : ""} />)}
       </div>
-      {shown[i] && <p className="hero-credit">Photo: {shown[i].credit} · Unsplash</p>}
+      {shown[i] && <p className="hero-credit">Imagery: {shown[i].credit}</p>}
     </section>
   );
 }
