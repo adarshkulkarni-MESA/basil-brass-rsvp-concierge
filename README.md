@@ -34,6 +34,12 @@ The demo never sends real email. Letters go to an in-app outbox.
 
 Resend's shared `onboarding@resend.dev` sender can only reach the email address on your own Resend account, so a verified domain is needed before real guests receive anything.
 
+**Test mode.** Until a domain is verified, the app detects the shared sender and says so: an upload whose host email isn't the Resend account email is refused with the reason, uploads with other guests get a warning, and a failed final-report email shows the reason on the function sheet with a **Try the email again** button. Set `RESEND_ACCOUNT_EMAIL` if it differs from the first `OWNER_EMAILS`.
+
+## Timers
+
+Reminders and the close come from the engine tick. Three things drive it, and any of them is enough: the GitHub Actions schedule (`.github/workflows/tick.yml`, but GitHub's free cron can run hours late), a heartbeat the app sends once a minute from any open page (`/api/heartbeat`), and a nudge on every dashboard request. For a guaranteed minute-level timer when nobody has the site open, point a free external pinger (for example cron-job.org) at `POST /api/tick` with the `Authorization: Bearer $CRON_SECRET` header every minute.
+
 ## Screens
 
 | Screen | What it does |
