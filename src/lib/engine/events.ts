@@ -1,5 +1,5 @@
 // Upload -> draft -> confirm (t0) -> running. Cancel. (PRD 6.2, 6.5, 9.3)
-import { hasResend } from "../config";
+import { emailSandbox, hasResend } from "../config";
 import { readWorkbook, validateWorkbook, type RosterGuest, type ValidationResult } from "../rules/validation";
 import { getStore, type Store } from "../store";
 import type { EventMode, EventRow, GuestRow, User } from "../types";
@@ -27,6 +27,30 @@ export async function createDraftFromUpload(
   const v: ValidationResult = validateWorkbook(readWorkbook(file.bytes), {
     runningEventCodes: mode === "live" ? running.map((e) => e.code) : [],
   });
+
+  // Resend test mode: say so up front instead of failing silently at the close.
+  const sandbox = mode === "live" ? emailSandbox() : null;
+  let sandboxHostBlocked = false;
+  if (sandbox && v.ok && v.event) {
+    const ok = sandbox.allowedTo;
+    if (v.event.host_email.trim().toLowerCase() !== ok) {
+      sandboxHostBlocked = true;
+      v.ok = false;
+      v.errors.push({
+        severity: "error",
+        code: "email_test_mode_host",
+        message: `Email is in test mode and can only be delivered to ${ok}, so the final headcount could not reach ${v.event.host_email}. Set host_email to ${ok}, or use the demo, which sends no real email.`,
+      });
+    } else {
+      const others = v.guests.filter((g) => g.email.trim().toLowerCase() !== ok).length;
+      if (others)
+        v.warnings.push({
+          severity: "warning",
+          code: "email_test_mode_guests",
+          message: `Email is in test mode: ${others} of ${v.guests.length} guests are not ${ok}, so their invitations will show as undeliverable until a sending domain is verified.`,
+        });
+    }
+  }
 
   let draftId: string | null = null;
   let hostEmailed = false;
@@ -80,7 +104,7 @@ export async function createDraftFromUpload(
         final_count: null,
       })),
     );
-  } else if (mode === "live" && v.validHostEmail && hasResend()) {
+  } else if (mode === "live" && v.validHostEmail && hasResend() && !sandboxHostBlocked) {
     // R18: tell the host exactly what is wrong, by email when a valid host email exists.
     const r = await sendInvalidUploadEmail(v.validHostEmail, v.eventCode, v.errors.map((e) => e.message), store);
     hostEmailed = r.sent;

@@ -1,6 +1,7 @@
 // Read models for the dashboard (GET /api/events/:id) and the Health page (GET /api/metrics).
 import { CAPS, hasModel } from "../config";
 import { parserRoute } from "../parse/llm";
+import { explainSendError } from "../email/explain";
 import { dietaryCounts } from "../rules/report";
 import { reminderTimes } from "../rules/schedule";
 import { getStore, type Store } from "../store";
@@ -32,6 +33,8 @@ export async function eventView(event: EventRow, store: Store = getStore()) {
     })),
   );
 
+  const lastReportMsg = [...messages].reverse().find((m) => m.direction === "out" && m.kind === "final_report");
+  const failedReason = event.report_failed ? explainSendError(lastReportMsg?.error) : null;
   const parseById = new Map(parses.map((p) => [p.message_id, p]));
   const activity = [
     ...messages
@@ -87,9 +90,9 @@ export async function eventView(event: EventRow, store: Store = getStore()) {
     })),
     dietary: projected,
     activity: activity.slice(0, 200),
-    report: event.report_text ? { text: event.report_text, sent_at: event.report_sent_at, failed: event.report_failed } : null,
+    report: event.report_text ? { text: event.report_text, sent_at: event.report_sent_at, failed: event.report_failed, failed_reason: failedReason } : null,
     banners: [
-      ...(event.report_failed ? ["The final report email failed. Copy the report below and send it yourself."] : []),
+      ...(event.report_failed ? [`The final report email could not be sent: ${failedReason ?? "unknown error."} The report is complete below, so copy it and send it yourself.`] : []),
       ...(event.paused ? [`Sending is paused: ${event.pause_reason}`] : []),
     ],
   };

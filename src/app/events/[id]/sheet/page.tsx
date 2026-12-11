@@ -26,6 +26,8 @@ export default function FunctionSheet() {
   const [err, setErr] = useState<string | null>(null);
   const [turnout, setTurnout] = useState("");
   const [turnoutMsg, setTurnoutMsg] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [retryMsg, setRetryMsg] = useState<string | null>(null);
 
   const load = useCallback(() => api.get<EventView>(`/api/events/${id}`).then(setV).catch((e) => setErr(e.message)), [id]);
   useEffect(() => {
@@ -57,8 +59,37 @@ export default function FunctionSheet() {
     <main className="page page-narrow">
       <div className="row between wrap no-print" style={{ marginBottom: 16 }}>
         <Link href={`/events/${id}`} className="btn btn-ghost" style={{ paddingLeft: 0 }}>‹ The evening</Link>
-        {v.report.failed && <span className="pill pill-err">Email to host failed. Copy it below.</span>}
       </div>
+
+      {v.report.failed && (
+        <div className="banner banner-err no-print" role="alert" style={{ marginBottom: 16 }}>
+          <strong>We couldn't email this sheet to {e.host_email}.</strong>{" "}
+          {v.report.failed_reason ? v.report.failed_reason.charAt(0).toUpperCase() + v.report.failed_reason.slice(1) : ""} Everything below is complete: use Copy for caterer or Download CSV, or try the email again once it's fixed.
+          <div className="row wrap" style={{ marginTop: 10 }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={retrying}
+              onClick={async () => {
+                setRetrying(true);
+                setRetryMsg(null);
+                try {
+                  const r = await api.post<{ sent: boolean; reason: string | null }>(`/api/events/${id}/report/retry`);
+                  setRetryMsg(r.sent ? "Sent. Check the host's inbox." : `Still not sent: ${r.reason ?? "unknown error."}`);
+                  await load();
+                } catch (x) {
+                  setRetryMsg((x as Error).message);
+                } finally {
+                  setRetrying(false);
+                }
+              }}
+            >
+              {retrying ? "Trying…" : "Try the email again"}
+            </button>
+            {retryMsg && <span className="small">{retryMsg}</span>}
+          </div>
+        </div>
+      )}
 
       {(vipsNoReply.length > 0 || flagged.length > 0) && (
         <div className="card attention fade-in" style={{ marginBottom: 16 }}>

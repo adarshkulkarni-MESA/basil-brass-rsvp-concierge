@@ -108,7 +108,7 @@ export interface EventView {
   guests: ViewGuest[];
   dietary: { counts: Record<DietaryCategory, number>; otherDetails: string[] };
   activity: Activity[];
-  report: { text: string; sent_at: string | null; failed: boolean } | null;
+  report: { text: string; sent_at: string | null; failed: boolean; failed_reason?: string | null } | null;
   banners: string[];
 }
 

@@ -1,11 +1,13 @@
 // GET: the signed-in host's events (owner: all live events) for the Events home screen.
 import { requireUser } from "@/lib/auth";
+import { maybeTick } from "@/lib/engine/autotick";
 import { route } from "@/lib/http";
 import { getStore } from "@/lib/store";
 
 export const runtime = "nodejs";
 
 export const GET = route(async (req) => {
+  maybeTick();
   const user = await requireUser(req);
   const store = getStore();
   const events = await store.listEvents({ mode: "live", ...(user.isOwner ? {} : { createdBy: user.id }) });

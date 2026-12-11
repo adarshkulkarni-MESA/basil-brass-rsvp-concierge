@@ -43,6 +43,19 @@ export const config = {
 };
 
 export const hasDatabase = () => !!config.databaseUrl;
+
+/**
+ * Resend's shared sender (onboarding@resend.dev) only delivers to the email on the Resend
+ * account until a domain is verified. Returns that address when we are in that test mode.
+ * Pure on its arguments so it can be unit-tested.
+ */
+export function emailSandboxFor(from: string | undefined, accountEmail: string | undefined, smtp: boolean): { allowedTo: string } | null {
+  if (smtp) return null;
+  if (!/@resend\.dev\b/i.test(from ?? "")) return null;
+  return accountEmail ? { allowedTo: accountEmail.trim().toLowerCase() } : null;
+}
+export const emailSandbox = () =>
+  emailSandboxFor(config.emailFrom, env("RESEND_ACCOUNT_EMAIL") ?? config.ownerEmails[0], hasSmtp());
 export const hasSmtp = () => !!(config.smtpUser && config.smtpPass);
 /** True when live email can go out (SMTP preferred, else Resend). */
 export const hasResend = () => hasSmtp() || !!(config.resendApiKey && config.emailFrom);
