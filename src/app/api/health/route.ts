@@ -35,6 +35,10 @@ export const GET = route(async (req) => {
         ? await probe("https://api.resend.com/domains", { headers: { Authorization: `Bearer ${config.resendApiKey}` } })
         : "configured",
   };
+  const lastPoll = await store.getSetting<{ at: string; scanned?: number; recorded?: number; error?: string | null }>("last_imap_poll").catch(() => null);
+  const inbound = hasSmtp()
+    ? { mode: "gmail-imap", last_poll: lastPoll?.at ?? null, last_error: lastPoll?.error ?? null, status: lastPoll?.error ? `error: ${lastPoll.error}` : lastPoll ? "ok" : "waiting for a running event" }
+    : { mode: config.resendWebhookSecret ? "resend-webhook" : "none", status: config.resendWebhookSecret ? "configured" : "replies cannot be read yet" };
   const model = {
     configured: hasModel(),
     route: parserRoute(),
@@ -62,5 +66,5 @@ export const GET = route(async (req) => {
   };
   const lastTick = await store.getSetting<{ at: string }>("last_tick").catch(() => null);
   const scheduler = { cron_secret: !!config.cronSecret, last_tick: lastTick?.at ?? null };
-  return Response.json({ ok: dbOk, app_env: config.appEnv, database, email, model, gateway, tracing, scheduler }, { status: dbOk ? 200 : 503 });
+  return Response.json({ ok: dbOk, app_env: config.appEnv, database, email, inbound, model, gateway, tracing, scheduler }, { status: dbOk ? 200 : 503 });
 });

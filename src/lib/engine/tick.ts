@@ -5,6 +5,7 @@ import { dueReminder } from "../rules/schedule";
 import { getStore, type Store } from "../store";
 import type { EventRow, GuestEmailKind } from "../types";
 import { closeEvent, type CloseResult } from "./close";
+import { pollGmailReplies } from "../email/imap";
 import { pendingInbound, processInbound, releaseStaleClaims } from "./inbound";
 import { drainOutbox, enqueueGuestEmail } from "./outbox";
 import { clock, eventNow, iso } from "./util";
@@ -63,6 +64,8 @@ export async function tickEvent(event: EventRow, store: Store = getStore()): Pro
 /** Live tick: every running live event, plus unmatched-event replies and housekeeping. */
 export async function tickAll(store: Store = getStore()) {
   await releaseStaleClaims(store);
+  // Gmail inbox: replies to our letters, when sending runs through Gmail (no Resend webhook).
+  await pollGmailReplies(store).catch((e) => console.error("[imap] poll failed", (e as Error).message));
   // Replies not yet tied to an event get matched (or marked unmatched).
   for (const m of await pendingInbound(store, null)) await processInbound(m.id, store);
 
