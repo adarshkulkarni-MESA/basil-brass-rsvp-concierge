@@ -36,6 +36,10 @@ Resend's shared `onboarding@resend.dev` sender can only reach the email address 
 
 **Test mode.** Until a domain is verified, the app detects the shared sender and says so: an upload whose host email isn't the Resend account email is refused with the reason, uploads with other guests get a warning, and a failed final-report email shows the reason on the function sheet with a **Try the email again** button. Set `RESEND_ACCOUNT_EMAIL` if it differs from the first `OWNER_EMAILS`.
 
+## Sending and reading replies through Gmail (no domain needed)
+
+Set `SMTP_USER` (a Gmail or Workspace address) and `SMTP_PASS` (a 16-character app password from https://myaccount.google.com/apppasswords). Letters then go out from that address to anyone, and the engine also reads guest replies from the same inbox over IMAP (`src/lib/email/imap.ts`). It only looks at `[EV-xx]` threads, accepts a message only if it answers one of our letters (a parent message or a `Re:` subject), and then runs it through the same match, parse and decide path as every other reply. A reply from someone who is not on the roster is logged as unmatched, never counted. `/api/health` shows `inbound.mode` as `gmail-imap`.
+
 ## Timers
 
 Reminders and the close come from the engine tick. Three things drive it, and any of them is enough: the GitHub Actions schedule (`.github/workflows/tick.yml`, but GitHub's free cron can run hours late), a heartbeat the app sends once a minute from any open page (`/api/heartbeat`), and a nudge on every dashboard request. For a guaranteed minute-level timer when nobody has the site open, point a free external pinger (for example cron-job.org) at `POST /api/tick` with the `Authorization: Bearer $CRON_SECRET` header every minute.
